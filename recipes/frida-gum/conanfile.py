@@ -7,7 +7,7 @@ from conan.errors import ConanInvalidConfiguration
 
 class FridaGumRecipe(ConanFile):
     name = 'frida-gum'
-    version = '17.24.3'
+    version = '17.31.1'
 
     settings = 'os', 'arch'
 

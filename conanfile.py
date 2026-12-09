@@ -7,22 +7,22 @@ from conan.tools.meson import MesonToolchain
 class MaiserverConan(ConanFile):
     name = 'maiserver'
     requires = (
-        'frida-gum/17.24.3',
+        'frida-gum/17.31.1',
         'simple-web-server/0.0.0+git.546895a',
         'simple-websocket-server/0.0.0+git.0e1cf67',
         'protobuf/7.36.2',
-        'lz4/1.10.0',
+        'lz4/1.11.1',
         'nlohmann_json/3.12.0',
         'pugixml/1.16',
         'tidy-html5/5.8.0',
-        'base64/0.5.2',
-        'cpr/1.14.2',
+        'base64/0.5.3',
+        'cpr/1.15.1',
         'date/3.0.5',
         'sigslot/1.2.3',
         'reflect-cpp/0.25.0',
     )
     tool_requires = (
-        'meson/1.10.2',
+        'meson/1.12.1',
         'protobuf/7.36.2',
     )
     default_options = {
