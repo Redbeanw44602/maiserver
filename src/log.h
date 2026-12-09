@@ -43,6 +43,7 @@ void print_debug_string(
 #define DBG(...) ((void)0)
 #endif
 
+// #define MAI_LOG_VERBOSE 1
 #if MAI_LOG_VERBOSE
 #define DBV(...)                                                               \
     mai::detail::print_debug_string(                                           \
