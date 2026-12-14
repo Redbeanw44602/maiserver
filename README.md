@@ -9,6 +9,7 @@ This is a WeChat (for Linux) plugin that converts the functions of the `舞萌|�
 
 - [What problem does it solve?](#what-problem-does-it-solve)
 - [Pros and Cons](#pros-and-cons)
+- [Ecosystem](#ecosystem)
 - [API Endpoints](#api-endpoints)
   - [Basic](#basic)
   - [Basic (ReverseProxy)](#basic-reverseproxy)
@@ -45,6 +46,14 @@ But,
 
 > [!WARNING]
 > I will not be held responsible for any consequences, including permanent account suspension. Please use at your own risk.
+
+## Ecosystem
+
+ - [MaiPush](https://github.com/Redbeanw44602/maipush) - Push your MaimaiDX gameplay records to the Telegram Channel
+ - 🤖 [Wahlap-Has-Moved-To-Telegram](https://github.com/Redbeanw44602/wahlap-has-moved-to-telegram) - Attempting to replicate the features of a WeChat Service Account
+
+*Projects marked with 🤖 are primarily completed by AI.*  
+*Feel free to add your project here!*  
 
 ## API Endpoints
 
