@@ -12,9 +12,9 @@
 
 namespace mai::service {
 
-enum class ScoreDifficulty { BASIC, ADVANCED, EXPERT, MASTER, RE_MASTER };
+enum class ChartDifficulty { BASIC, ADVANCED, EXPERT, MASTER, RE_MASTER };
 
-enum class ScoreKind { STANDARD, DX };
+enum class ChartKind { STANDARD, DX };
 
 // clang-format off
 enum class ClassRank { 
@@ -66,8 +66,8 @@ struct RatingDetail {
     struct Music {
         std::string     id;
         std::string     name;
-        ScoreKind       kind;
-        ScoreDifficulty difficulty;
+        ChartKind       kind;
+        ChartDifficulty difficulty;
         std::string     level;
         double          score;
         ScoreRank       score_rank;
@@ -94,7 +94,7 @@ struct RecordDetail {
     std::string        name;
     std::string        description;
     std::string        cover_url;
-    ScoreKind          kind;
+    ChartKind          kind;
     std::string        category;
     std::vector<Level> levels;
 };
@@ -106,8 +106,8 @@ struct RecentPlayRecord {
     };
     std::string       name;
     std::string       cover_url;
-    ScoreKind         kind;
-    ScoreDifficulty   difficulty;
+    ChartKind         kind;
+    ChartDifficulty   difficulty;
     std::string       level;
     double            score;
     ScoreRank         score_rank;

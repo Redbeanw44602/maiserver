@@ -56,8 +56,8 @@ std::expected<RatingDetail, MaiError> parse(std::string&& html) {
             auto score_rank_img = form.select_node(".//img[@class='ratingtarget_scorerank_img h_30 f_r']").node().attribute("src").as_string();
             auto id = std::string(form.child("input").attribute("value").as_string());
             // clang-format on
-            auto difficulty = score_difficulty_from_url(difficulty_img);
-            auto kind       = score_kind_from_url(kind_img);
+            auto difficulty = chart_difficulty_from_url(difficulty_img);
+            auto kind       = chart_kind_from_url(kind_img);
             auto score      = score_from_str(score_str);
             auto score_rank = score_rank_from_url(score_rank_img);
             if (id.empty() || level.empty()) {

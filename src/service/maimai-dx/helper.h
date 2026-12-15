@@ -49,29 +49,29 @@ inline const cpr::Url HOME_RECORD_MUSIC_DETAIL = "https://maimai.wahlap.com/maim
     DBG("unexpected webpage!");                                                \
     RETURN_UNEXPECTED_WEBPAGE
 
-inline std::expected<ScoreDifficulty, MaiError>
-score_difficulty_from_url(std::string_view url) {
+inline std::expected<ChartDifficulty, MaiError>
+chart_difficulty_from_url(std::string_view url) {
     if (url.ends_with("diff_basic.png")) {
-        return ScoreDifficulty::BASIC;
+        return ChartDifficulty::BASIC;
     } else if (url.ends_with("diff_advanced.png")) {
-        return ScoreDifficulty::ADVANCED;
+        return ChartDifficulty::ADVANCED;
     } else if (url.ends_with("diff_expert.png")) {
-        return ScoreDifficulty::EXPERT;
+        return ChartDifficulty::EXPERT;
     } else if (url.ends_with("diff_master.png")) {
-        return ScoreDifficulty::MASTER;
+        return ChartDifficulty::MASTER;
     } else if (url.ends_with("diff_remaster.png")) {
-        return ScoreDifficulty::RE_MASTER;
+        return ChartDifficulty::RE_MASTER;
     } else {
         UNEXPECTED_WEBPAGE;
     }
 }
 
-inline std::expected<ScoreKind, MaiError>
-score_kind_from_url(std::string_view url) {
+inline std::expected<ChartKind, MaiError>
+chart_kind_from_url(std::string_view url) {
     if (url.ends_with("standard.png")) {
-        return ScoreKind::STANDARD;
+        return ChartKind::STANDARD;
     } else if (url.ends_with("dx.png")) {
-        return ScoreKind::DX;
+        return ChartKind::DX;
     } else {
         UNEXPECTED_WEBPAGE;
     }

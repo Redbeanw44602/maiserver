@@ -39,7 +39,7 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
             result.category = string::strip(node.select_node("//div[@class='m_10 m_t_5 t_r f_12 blue']").node().text().as_string());
             auto kind_img = node.select_node(".//img[@class='f_l h_20']").node().attribute("src").as_string();
             // clang-format on
-            auto kind = score_kind_from_url(kind_img);
+            auto kind = chart_kind_from_url(kind_img);
             if (!kind || result.cover_url.empty() || result.category.empty()) {
                 UNEXPECTED_WEBPAGE;
             }
@@ -68,7 +68,7 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
             if (last_play_time.empty() || level.empty()) {
                 UNEXPECTED_WEBPAGE;
             }
-            auto difficulty = score_difficulty_from_url(difficulty_img);
+            auto difficulty = chart_difficulty_from_url(difficulty_img);
             auto sp_bonus = singleplayer_bonus_from_url(singleplayer_bonus_img);
             auto mp_bonus = multiplayer_bonus_from_url(multiplayer_bonus_img);
             auto play_count = string::to_numeric<uint32_t>(play_count_str);

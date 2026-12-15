@@ -64,9 +64,9 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
         if (play_time.empty() || cover_url.empty() || level.empty()) {
             UNEXPECTED_WEBPAGE;
         }
-        auto difficulty = score_difficulty_from_url(difficulty_img);
+        auto difficulty = chart_difficulty_from_url(difficulty_img);
         auto no         = no_from_str(no_str);
-        auto kind       = score_kind_from_url(kind_img);
+        auto kind       = chart_kind_from_url(kind_img);
         auto score      = score_from_str(score_str);
         auto score_rank = score_rank_from_url(score_rank_img);
         auto dx_score_t = dx_score_from_str(dx_score_str);
