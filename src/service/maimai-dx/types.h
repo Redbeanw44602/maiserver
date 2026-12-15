@@ -75,10 +75,10 @@ struct RecordDetail {
         double            score;
         uint32_t          dx_score;
         uint32_t          dx_score_full;
-        uint32_t          dx_star;
+        uint8_t           dx_star;
         SingleplayerBonus singleplayer_bonus;
         MultiplayerBonus  multiplayer_bonus;
-        std::string       last_play_time; // 'YYYY-mm-dd HH:MM:SS'
+        std::string       last_play_time; // format: YYYY/mm/dd HH:MM:SS
         uint32_t          play_count;
     };
     std::string        name;
@@ -87,6 +87,32 @@ struct RecordDetail {
     ScoreKind          kind;
     std::string        category;
     std::vector<Level> levels;
+};
+
+struct RecentPlayRecord {
+    struct NewRecord {
+        bool score;
+        bool dx_score;
+    };
+    std::string       name;
+    std::string       cover_url;
+    ScoreKind         kind;
+    ScoreDifficulty   difficulty;
+    std::string       level;
+    double            score;
+    uint32_t          dx_score;
+    uint32_t          dx_score_full;
+    uint8_t           dx_star;
+    NewRecord         new_record;
+    SingleplayerBonus singleplayer_bonus;
+    MultiplayerBonus  multiplayer_bonus;
+    uint8_t           no;
+    uint8_t           rank;      // zero if not available
+    std::string       play_time; // format: YYYY/mm/dd HH:MM:SS
+};
+
+struct RecentPlayRecords {
+    std::vector<RecentPlayRecord> records;
 };
 
 } // namespace mai::service

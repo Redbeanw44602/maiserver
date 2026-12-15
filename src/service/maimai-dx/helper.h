@@ -29,6 +29,7 @@ namespace url {
 constexpr auto ORIGIN = "https://maimai.wahlap.com";
 inline const cpr::Url HOME = "https://maimai.wahlap.com/maimai-mobile/home/";
 inline const cpr::Url HOME_RATING_TARGET_MUSIC = "https://maimai.wahlap.com/maimai-mobile/home/ratingTargetMusic/";
+inline const cpr::Url HOME_RECORD = "https://maimai.wahlap.com/maimai-mobile/record/";
 inline const cpr::Url HOME_RECORD_MUSIC_DETAIL = "https://maimai.wahlap.com/maimai-mobile/record/musicDetail/";
 }
 // clang-format on
@@ -242,15 +243,18 @@ inline std::expected<SingleplayerBonus, MaiError>
 singleplayer_bonus_from_url(std::string_view url) {
     auto music_icon =
         util::string::middle(url, "/music_icon_", ".png"); // ?ver=1.55
-    if (music_icon == "back") {
+    if (music_icon.empty()) {
+        music_icon = util::string::middle(url, "playlog/", ".png");
+    }
+    if (music_icon == "back" || music_icon == "fc_dummy") {
         return SingleplayerBonus::NONE;
     } else if (music_icon == "fc") {
         return SingleplayerBonus::FULL_COMBO;
-    } else if (music_icon == "fcp") {
+    } else if (music_icon == "fcp" || music_icon == "fcplus") {
         return SingleplayerBonus::FULL_COMBO_PLUS;
     } else if (music_icon == "ap") {
         return SingleplayerBonus::ALL_PERFECT;
-    } else if (music_icon == "app") {
+    } else if (music_icon == "app" || music_icon == "applus") {
         return SingleplayerBonus::ALL_PERFECT_PLUS;
     } else {
         UNEXPECTED_WEBPAGE;
@@ -261,17 +265,20 @@ inline std::expected<MultiplayerBonus, MaiError>
 multiplayer_bonus_from_url(std::string_view url) {
     auto music_icon =
         util::string::middle(url, "/music_icon_", ".png"); // ?ver=1.55
-    if (music_icon == "back") {
+    if (music_icon.empty()) {
+        music_icon = util::string::middle(url, "playlog/", ".png");
+    }
+    if (music_icon == "back" || music_icon == "sync_dummy") {
         return MultiplayerBonus::NONE;
     } else if (music_icon == "sync") {
         return MultiplayerBonus::SYNC_PLAY;
     } else if (music_icon == "fs") {
         return MultiplayerBonus::FULL_SYNC;
-    } else if (music_icon == "fsp") {
+    } else if (music_icon == "fsp" || music_icon == "fsplus") {
         return MultiplayerBonus::FULL_SYNC_PLUS;
-    } else if (music_icon == "fdx") {
+    } else if (music_icon == "fdx" || music_icon == "fsd") {
         return MultiplayerBonus::FULL_SYNC_DX;
-    } else if (music_icon == "fdxp") {
+    } else if (music_icon == "fdxp" || music_icon == "fsdplus") {
         return MultiplayerBonus::FULL_SYNC_DX_PLUS;
     } else {
         UNEXPECTED_WEBPAGE;
@@ -290,17 +297,47 @@ dx_score_from_str(std::string str) { // 968 / 1,062
     return std::make_tuple(*score, *score_full);
 }
 
-inline std::expected<uint32_t, MaiError> dx_star_from_url(std::string url) {
+inline std::expected<uint8_t, MaiError> dx_star_from_url(std::string url) {
     if (url.empty()) {
         return 0;
     }
     auto stars_str =
         util::string::middle(url, "/music_icon_dxstar_detail_", ".png");
-    auto stars = util::string::to_numeric<uint32_t>(stars_str);
+    if (stars_str.empty()) {
+        stars_str = util::string::middle(url, "/dxstar_", ".png");
+    }
+    auto stars = util::string::to_numeric<uint8_t>(stars_str);
     if (!stars) {
         UNEXPECTED_WEBPAGE_WITH_ERR(stars);
     }
     return stars;
+}
+
+inline std::expected<uint8_t, MaiError>
+no_from_str(std::string_view no_str) { // 曲目 01
+    no_str  = util::string::right(no_str, " ");
+    auto no = util::string::to_numeric<uint8_t>(no_str);
+    if (!no) {
+        UNEXPECTED_WEBPAGE_WITH_ERR(no);
+    }
+    return no;
+}
+
+inline std::expected<uint8_t, MaiError> rank_from_url(std::string_view url) {
+    if (url.empty()) {
+        return 0;
+    }
+    auto rank_str =
+        util::string::middle(url, "/playlog/", ".png"); // 1st, 2nd, 3rd, 4th
+    if (rank_str.size() != 3) {
+        UNEXPECTED_WEBPAGE;
+    }
+    rank_str.remove_suffix(2);
+    auto rank = util::string::to_numeric<uint8_t>(rank_str);
+    if (!rank) {
+        UNEXPECTED_WEBPAGE_WITH_ERR(rank);
+    }
+    return rank;
 }
 
 } // namespace mai::service

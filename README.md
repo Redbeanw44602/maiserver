@@ -194,6 +194,39 @@ These APIs are implemented by parsing HTML.
 }
 ```
 
+- `/api/v1/maimai-dx/player/recent` - Get the player's recent play record.
+```
+{
+    "code": 0,
+    "message": "Success.",
+    "data": {
+        "records": [
+            {
+                "name": "裏表ラバーズ",
+                "cover_url": "https://maimai.wahlap.com/maimai-mobile/img/Music/1c9f188e15b13d2b.png",
+                "kind": "STANDARD",
+                "difficulty": "EXPERT",
+                "level": "12+",
+                "score": 99.763,
+                "dx_score": 1219,
+                "dx_score_full": 1512,
+                "dx_star": 0,
+                "new_record": {
+                    "score": true,
+                    "dx_score": false
+                },
+                "singleplayer_bonus": "NONE",
+                "multiplayer_bonus": "SYNC_PLAY",
+                "no": 4,
+                "rank": 1,
+                "play_time": "2026/12/10 20:53"
+            },
+            ...
+        ]
+    }
+}
+```
+
 ### Streaming
 
  - `/api/v1/stream`

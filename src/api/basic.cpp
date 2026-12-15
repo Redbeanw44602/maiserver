@@ -12,6 +12,7 @@
 #include "service/maimai-dx/home/home.h"
 #include "service/maimai-dx/home/rating_target_music.h"
 #include "service/maimai-dx/record/music_detail.h"
+#include "service/maimai-dx/record/record.h"
 #include "service/maimai-dx/reverse_proxy.h"
 #include "service/qrcode.h"
 
@@ -74,6 +75,7 @@ BasicAPI::BasicAPI(std::string address, uint16_t port) {
     HTTP_API("/auth/aimetoken/chunithm", get_aimetoken_chunithm);
     HTTP_API("/maimai-dx/player/info", get_player_information);
     HTTP_API("/maimai-dx/player/rating", get_rating_detail);
+    HTTP_API("/maimai-dx/player/recent", get_recent_play_records);
     HTTP_API_A("/maimai-dx/player/record/music", adapter__get_record_detail);
     HTTP_API_R("/maimai-dx/reverse-proxy")
 }
