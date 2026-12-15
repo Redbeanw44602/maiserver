@@ -20,7 +20,7 @@ std::expected<RatingDetail, MaiError> parse(std::string&& html) {
     }
 
     auto nodes = xml_doc->select_nodes(
-        "//div[@class=\"wrapper main_wrapper t_c o_v\"]/div"
+        "//div[@class='wrapper main_wrapper t_c o_v']/div"
     );
 
     RatingDetail                      result;
@@ -53,15 +53,22 @@ std::expected<RatingDetail, MaiError> parse(std::string&& html) {
             auto level = std::string(form.find_child_by_attribute("class", "music_lv_block f_r t_c f_14").text().as_string());
             auto name = form.find_child_by_attribute("class", "music_name_block t_l f_13 break").text().as_string();
             auto score_str = string::strip(form.find_child_by_attribute("class", "music_score_block w_150 t_l f_r f_12 p_r").text().as_string());
+            auto score_rank_img = form.select_node(".//img[@class='ratingtarget_scorerank_img h_30 f_r']").node().attribute("src").as_string();
             auto id = std::string(form.child("input").attribute("value").as_string());
             // clang-format on
             auto difficulty = score_difficulty_from_url(difficulty_img);
             auto kind       = score_kind_from_url(kind_img);
             auto score      = score_from_str(score_str);
+            auto score_rank = score_rank_from_url(score_rank_img);
             if (id.empty() || level.empty()) {
                 UNEXPECTED_WEBPAGE;
             }
-            if (auto error = check_multiple_expected(difficulty, kind, score)) {
+            if (auto error = check_multiple_expected(
+                    difficulty,
+                    kind,
+                    score,
+                    score_rank
+                )) {
                 return std::unexpected(*error);
             }
             music_vec->emplace_back(
@@ -70,7 +77,8 @@ std::expected<RatingDetail, MaiError> parse(std::string&& html) {
                 *kind,
                 *difficulty,
                 std::move(level),
-                *score
+                *score,
+                *score_rank
             );
         }
     }

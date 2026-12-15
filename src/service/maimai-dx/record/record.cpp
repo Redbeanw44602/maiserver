@@ -41,6 +41,7 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
         auto cover_url = std::string(node.select_node(".//img[@class='music_img m_5 m_b_17 m_r_0 f_l']").node().attribute("src").as_string());
         auto kind_img = node.select_node(".//img[@class='playlog_music_kind_icon']").node().attribute("src").as_string();
         auto new_record_img = node.select_node(".//img[@class='playlog_achievement_newrecord']").node();
+        auto score_rank_img = node.select_node(".//img[@class='playlog_scorerank']").node().attribute("src").as_string();
         auto score_integer_str = string::strip(node.select_node(".//div[@class='playlog_achievement_txt t_r']").node().text().as_string()); // 100
         auto score_fractional_str = node.select_node(".//span[@class='f_20']").node().text().as_string(); // .1000%
         auto score_str = std::format("{}{}", score_integer_str, score_fractional_str);
@@ -67,6 +68,7 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
         auto no         = no_from_str(no_str);
         auto kind       = score_kind_from_url(kind_img);
         auto score      = score_from_str(score_str);
+        auto score_rank = score_rank_from_url(score_rank_img);
         auto dx_score_t = dx_score_from_str(dx_score_str);
         auto dx_star    = dx_star_from_url(dx_star_img);
         auto sp_bonus   = singleplayer_bonus_from_url(singleplayer_bonus_img);
@@ -77,6 +79,7 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
                 no,
                 kind,
                 score,
+                score_rank,
                 dx_score_t,
                 dx_star,
                 sp_bonus,
@@ -93,6 +96,7 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
             *difficulty,
             std::move(level),
             *score,
+            *score_rank,
             dx_score,
             dx_score_full,
             *dx_star,

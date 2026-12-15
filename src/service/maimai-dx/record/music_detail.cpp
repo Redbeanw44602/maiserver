@@ -20,7 +20,7 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
     }
 
     auto nodes = xml_doc->select_nodes(
-        "/html/body/div[@class=\"wrapper main_wrapper t_c\"]/div"
+        "/html/body/div[@class='wrapper main_wrapper t_c']/div"
     );
 
     RecordDetail result;
@@ -29,14 +29,15 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
     for (const auto& node_ : nodes) {
         auto node       = node_.node();
         auto class_name = std::string_view(node.attribute("class").as_string());
+        DBG("class_name = '{}'", class_name);
         if (class_name == "basic_block m_15 m_t_0 p_5 t_l") {
             has_basic_block = true;
             // clang-format off
-            result.name = node.select_node(".//div[@class=\"m_5 f_15 break\"]").node().text().as_string();
-            result.description = node.select_node(".//div[@class=\"m_5 f_12 break\"]").node().text().as_string();
+            result.name = node.select_node(".//div[@class='m_5 f_15 break']").node().text().as_string();
+            result.description = node.select_node(".//div[@class='m_5 f_12 break']").node().text().as_string();
             result.cover_url = node.child("img").attribute("src").as_string();
-            result.category = string::strip(node.select_node("//div[@class=\"m_10 m_t_5 t_r f_12 blue\"]").node().text().as_string());
-            auto kind_img = node.select_node(".//img[@class=\"f_l h_20\"]").node().attribute("src").as_string();
+            result.category = string::strip(node.select_node("//div[@class='m_10 m_t_5 t_r f_12 blue']").node().text().as_string());
+            auto kind_img = node.select_node(".//img[@class='f_l h_20']").node().attribute("src").as_string();
             // clang-format on
             auto kind = score_kind_from_url(kind_img);
             if (!kind || result.cover_url.empty() || result.category.empty()) {
@@ -49,13 +50,14 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
             // clang-format off
             auto difficulty_img = node.find_child_by_attribute("class", "h_20 f_l").attribute("src").as_string();
             auto level = std::string(node.find_child_by_attribute("class", "music_lv_back m_3 m_b_0 f_l t_c f_14").text().as_string());
-            auto singleplayer_bonus_img = node.select_node(".//img[@class=\"h_45 v_t\"]").node().attribute("src").as_string();
-            auto multiplayer_bonus_img = node.select_node(".//img[@class=\"h_45 m_r_10 v_t\"]").node().attribute("src").as_string();
-            auto last_play_time = std::string(node.select_node(".//table[@class=\"collapse f_11\"]/tr[1]/td[2]").node().text().as_string());
-            auto play_count_str = node.select_node(".//table[@class=\"collapse f_11\"]/tr[2]/td[2]").node().text().as_string();
-            auto score_str = node.select_node(".//div[@class=\"music_score_block w_120 d_ib t_r f_12\"]").node().text().as_string();
-            auto dx_score_str = std::string(string::strip(node.select_node(".//div[@class=\"music_score_block w_310 m_r_0 d_ib t_r f_12\"]").node().text().as_string()));
-            auto dx_star_img = node.select_node("//img[@class=\"w_80 p_l_10 f_r\"]").node().attribute("src").as_string();
+            auto singleplayer_bonus_img = node.select_node(".//img[@class='h_45 v_t']").node().attribute("src").as_string();
+            auto multiplayer_bonus_img = node.select_node(".//img[@class='h_45 m_r_10 v_t']").node().attribute("src").as_string();
+            auto last_play_time = std::string(node.select_node(".//table[@class='collapse f_11']/tr[1]/td[2]").node().text().as_string());
+            auto play_count_str = node.select_node(".//table[@class='collapse f_11']/tr[2]/td[2]").node().text().as_string();
+            auto score_str = node.select_node(".//div[@class='music_score_block w_120 d_ib t_r f_12']").node().text().as_string();
+            auto score_rank_img = node.select_node(".//img[@class='p_t_5 v_t']").node().attribute("src").as_string();
+            auto dx_score_str = std::string(string::strip(node.select_node(".//div[@class='music_score_block w_310 m_r_0 d_ib t_r f_12']").node().text().as_string()));
+            auto dx_star_img = node.select_node("//img[@class='w_80 p_l_10 f_r']").node().attribute("src").as_string();
             // clang-format on
             DBG("last_play_time='{}',play_count_str='{}',score_str='{}',dx_"
                 "score_str='{}'",
@@ -71,6 +73,7 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
             auto mp_bonus = multiplayer_bonus_from_url(multiplayer_bonus_img);
             auto play_count = string::to_numeric<uint32_t>(play_count_str);
             auto score      = score_from_str(score_str);
+            auto score_rank = score_rank_from_url(score_rank_img);
             auto dx_score_t = dx_score_from_str(std::move(dx_score_str));
             auto dx_star    = dx_star_from_url(dx_star_img);
             if (auto error = check_multiple_expected(
@@ -79,6 +82,7 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
                     mp_bonus,
                     play_count,
                     score,
+                    score_rank,
                     dx_score_t,
                     dx_star
                 )) {
@@ -88,6 +92,7 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
             result.levels.emplace_back(
                 std::move(level),
                 *score,
+                *score_rank,
                 dx_score,
                 dx_score_full,
                 *dx_star,

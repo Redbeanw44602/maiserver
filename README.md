@@ -154,7 +154,8 @@ These APIs are implemented by parsing HTML.
                 "kind": "DX",
                 "difficulty": "EXPERT",
                 "level": "12+",
-                "score": 100.1459
+                "score": 100.1459,
+                "score_rank": "SSS"
             },
             ...
         ],
@@ -180,6 +181,7 @@ These APIs are implemented by parsing HTML.
             {
                 "level": "12+",
                 "score": 100.1459,
+                "score_rank": "SSS",
                 "dx_score": 1791,
                 "dx_score_full": 1935,
                 "dx_star": 1,
@@ -208,6 +210,7 @@ These APIs are implemented by parsing HTML.
                 "difficulty": "EXPERT",
                 "level": "12+",
                 "score": 99.763,
+                "score_rank": "SS_PLUS",
                 "dx_score": 1219,
                 "dx_score_full": 1512,
                 "dx_star": 0,

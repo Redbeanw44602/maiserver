@@ -239,6 +239,37 @@ class_rank_from_url(std::string_view url) {
     UNEXPECTED_WEBPAGE;
 }
 
+inline std::expected<ScoreRank, MaiError>
+score_rank_from_url(std::string_view url) {
+    static const std::unordered_map<std::string_view, ScoreRank> mapping = {
+        {"sssplus", ScoreRank::SSS_PLUS},
+        {"sssp",    ScoreRank::SSS_PLUS},
+        {"sss",     ScoreRank::SSS     },
+        {"ssplus",  ScoreRank::SS_PLUS },
+        {"ssp",     ScoreRank::SS_PLUS },
+        {"ss",      ScoreRank::SS      },
+        {"splus",   ScoreRank::S_PLUS  },
+        {"sp",      ScoreRank::S_PLUS  },
+        {"s",       ScoreRank::S       },
+        {"aaa",     ScoreRank::AAA     },
+        {"aa",      ScoreRank::AA      },
+        {"a",       ScoreRank::A       },
+        {"bbb",     ScoreRank::BBB     },
+        {"bb",      ScoreRank::BB      },
+        {"b",       ScoreRank::B       },
+        {"c",       ScoreRank::C       },
+        {"d",       ScoreRank::D       },
+    };
+    auto str = util::string::middle(url, "/music_icon_", ".png"); // ?ver=1.55
+    if (str.empty()) {
+        str = util::string::middle(url, "playlog/", ".png"); // ?ver=1.55
+    }
+    if (auto it = mapping.find(str); it != mapping.end()) {
+        return it->second;
+    }
+    UNEXPECTED_WEBPAGE;
+}
+
 inline std::expected<SingleplayerBonus, MaiError>
 singleplayer_bonus_from_url(std::string_view url) {
     auto music_icon =

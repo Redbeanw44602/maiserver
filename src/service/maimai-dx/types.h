@@ -25,6 +25,14 @@ enum class ClassRank {
     SSS5, SSS4, SSS3, SSS2, SSS1,
     LEGEND
 };
+
+enum class ScoreRank {
+    SSS_PLUS, SSS, SS_PLUS, SS, S_PLUS, S,
+    AAA, AA, A,
+    BBB, BB, B,
+    C,
+    D
+};
 // clang-format on
 
 enum class SingleplayerBonus {
@@ -62,6 +70,7 @@ struct RatingDetail {
         ScoreDifficulty difficulty;
         std::string     level;
         double          score;
+        ScoreRank       score_rank;
     };
     std::vector<Music> best_15;
     std::vector<Music> best_35;
@@ -73,6 +82,7 @@ struct RecordDetail {
     struct Level {
         std::string       level;
         double            score;
+        ScoreRank         score_rank;
         uint32_t          dx_score;
         uint32_t          dx_score_full;
         uint8_t           dx_star;
@@ -100,6 +110,7 @@ struct RecentPlayRecord {
     ScoreDifficulty   difficulty;
     std::string       level;
     double            score;
+    ScoreRank         score_rank;
     uint32_t          dx_score;
     uint32_t          dx_score_full;
     uint8_t           dx_star;
