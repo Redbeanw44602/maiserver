@@ -9,18 +9,19 @@
 #include "service/aimetoken.h"
 #include "service/maimai-dx/helper.h"
 
-using namespace mai::util;
-
-namespace mai::service::session::detail {
+namespace mai::service::session {
 
 namespace {
 
 static std::mutex   mutex_;
 static cpr::Cookies cookies_;
+static uint64_t     cookie_version_ = 0;
 
 static thread_local cpr::ConnectionPool pool_;
 
 void update_cookies(cpr::Cookies&& cookies) {
+    if (++cookie_version_ == 0) cookie_version_ = 1;
+    DBG("cookie updated: {}", cookie_version_);
     cookies_        = std::move(cookies);
     cookies_.encode = false;
     for ([[maybe_unused]] const auto& cookie : cookies_) {
@@ -53,9 +54,7 @@ std::expected<void, MaiError> login() {
     return {};
 }
 
-} // namespace
-
-void intercept(cpr::Session& session) {
+uint64_t apply_cookies(cpr::Session& session) {
     std::lock_guard lock(mutex_);
     if (!std::any_of(cookies_.begin(), cookies_.end(), [](const auto& cookie) {
             return cookie.GetName() == "friendCodeList";
@@ -63,26 +62,59 @@ void intercept(cpr::Session& session) {
         DBG("session invalid, trying to login...");
         auto result = login();
         if (!result) {
-            return DBG("login failed, error: {}", to_string(result.error()));
+            DBG("login failed, error: {}", to_string(result.error()));
+            return 0;
         }
     }
-    session.SetUserAgent(BROWSER_USER_AGENT);
     // Copied; libcpr internally encodes and sets CURLOPT_COOKIE.
     session.SetCookies(cookies_);
+    return cookie_version_;
+}
+
+bool is_invalid_session(const cpr::Response& response) {
+    const auto& url = response.url.str();
+    return url.ends_with("/maimai-mobile/error/")
+        || url.ends_with("/maimai-mobile/logout/");
+}
+
+void invalidate_cookies(uint64_t version) {
+    std::lock_guard lock(mutex_);
+    // A concurrent request may already have refreshed the cookies.
+    if (version != cookie_version_) return;
+
+    DBG("invalid session detected, reset cookies");
+    update_cookies(cpr::Cookies{});
+}
+
+} // namespace
+
+void detail::set_defaults(cpr::Session& session) {
+    session.SetUserAgent(BROWSER_USER_AGENT);
     session.SetConnectionPool(pool_);
 #if MAI_LOG_VERBOSE
     session.SetVerbose(cpr::Verbose{true});
 #endif
 }
 
-void intercept(cpr::Response& response) {
-    std::lock_guard lock(mutex_);
-    auto            url = std::string_view(response.url.c_str());
-    if (url.ends_with("/maimai-mobile/error/")
-        || url.ends_with("/maimai-mobile/logout/")) {
-        DBG("invalid session detected, reset cookies");
-        update_cookies(cpr::Cookies{});
+cpr::Response request(cpr_method_t method, cpr::Session& session) {
+    if (!method) {
+        DBG("warning! method is nullptr");
+        return {};
     }
+
+    auto version  = apply_cookies(session);
+    auto response = (session.*method)();
+    if (!is_invalid_session(response)) return response;
+
+    DBG("request failed, retry once more...");
+    invalidate_cookies(version);
+
+    version = apply_cookies(session);
+    if (!version) return response; // Failed to login.
+
+    response = (session.*method)();
+    if (is_invalid_session(response)) invalidate_cookies(version);
+    return response;
 }
 
-} // namespace mai::service::session::detail
+} // namespace mai::service::session

@@ -15,8 +15,7 @@ namespace mai::service::session {
 
 namespace detail {
 
-void intercept(cpr::Session& session);
-void intercept(cpr::Response& response);
+void set_defaults(cpr::Session& session);
 
 } // namespace detail
 
@@ -24,19 +23,11 @@ using cpr_method_t = decltype(&cpr::Session::Get);
 
 template <typename... Options>
 void request_later(cpr::Session& session, Options&&... opts) {
-    detail::intercept(session);
+    detail::set_defaults(session);
     cpr::priv::set_option(session, std::forward<Options>(opts)...);
 }
 
-inline cpr::Response request(cpr_method_t method, cpr::Session& session) {
-    if (!method) {
-        DBG("warning! method is nullptr");
-        return {};
-    }
-    auto response = (session.*method)();
-    detail::intercept(response);
-    return response;
-}
+cpr::Response request(cpr_method_t method, cpr::Session& session);
 
 template <typename... Options>
 cpr::Response request(cpr_method_t method, Options&&... opts) {

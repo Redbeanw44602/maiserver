@@ -131,8 +131,9 @@ void forward(
         // TODO: Handle `Accept-Encoding` correctly, such as by finding the
         // intersection between the client and the proxy.
     );
-    if (content.size()) {
-        session.SetBodyView(cpr::BodyView{content.string()});
+    const auto body = content.string();
+    if (!body.empty()) {
+        session.SetBodyView(cpr::BodyView{body});
     }
     DBG("sending upstream request...");
     auto upstream = session::request(methods_.at(method), session);

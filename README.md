@@ -166,7 +166,7 @@ These APIs are implemented by parsing HTML.
 }
 ```
 
- - `/api/v1/maimai-dx/player/record/music?id={ID}` - Get the player's record about a specific song.
+ - `/api/v1/maimai-dx/player/record/music?id={encodeURIComponent(ID)}` - Get the player's record about a specific song.
 ```json
 {
     "code": 0,
