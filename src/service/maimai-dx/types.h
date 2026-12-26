@@ -135,10 +135,12 @@ struct RecentPlayRecordExtraInfo {
         uint32_t                miss;
     };
     struct NoteJudgement {
-        Judgement                       tap;
-        Judgement                       hold;
-        Judgement                       slide;
-        Judgement                       touch;
+        std::optional<Judgement> tap;
+        std::optional<Judgement> hold;
+        std::optional<Judgement> slide;
+        std::optional<Judgement> touch;
+
+        // Maybe there's no chart without a 'break'.
         rfl::Rename<"break", Judgement> breaK;
     };
     uint32_t      fast;

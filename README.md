@@ -247,29 +247,27 @@ These APIs are implemented by parsing HTML.
         "max_sync_full": 1268,
         "judgements": {
             "tap": {
+                "critical_perfect": null,
                 "perfect": 415,
                 "great": 23,
                 "good": 2,
                 "miss": 2
             },
             "hold": {
+                "critical_perfect": null,
                 "perfect": 64,
                 "great": 4,
                 "good": 0,
                 "miss": 0
             },
             "slide": {
+                "critical_perfect": null,
                 "perfect": 53,
                 "great": 0,
                 "good": 0,
                 "miss": 0
             },
-            "touch": {
-                "perfect": 41,
-                "great": 0,
-                "good": 0,
-                "miss": 0
-            },
+            "touch": null,
             "break": {
                 "critical_perfect": 21,
                 "perfect": 9,

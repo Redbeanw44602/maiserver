@@ -79,12 +79,16 @@ std::expected<RecentPlayRecordExtraInfo, MaiError> parse(std::string&& html) {
 
     // clang-format off
     auto parse_judgements = [](std::string_view perfect_sv, std::string_view great_sv, std::string_view good_sv, std::string_view miss_sv)
-        -> std::expected<RecentPlayRecordExtraInfo::Judgement, MaiError> {
-        auto perfect          = to_numeric<uint32_t>(perfect_sv);
-        auto great            = to_numeric<uint32_t>(great_sv);
-        auto good             = to_numeric<uint32_t>(good_sv);
-        auto miss             = to_numeric<uint32_t>(miss_sv);
+        -> std::expected<std::optional<RecentPlayRecordExtraInfo::Judgement>, MaiError> {
+        auto perfect = to_numeric<uint32_t>(perfect_sv);
+        auto great   = to_numeric<uint32_t>(great_sv);
+        auto good    = to_numeric<uint32_t>(good_sv);
+        auto miss    = to_numeric<uint32_t>(miss_sv);
         DBG("perfect='{}',great='{}',good='{}',miss='{}'", perfect_sv, great_sv, good_sv, miss_sv);
+        if (!perfect && !great && !good && !miss) {
+            // Boundary case: The chart does not contain this note.
+            return std::nullopt;
+        }
         if (auto error = check_multiple_expected(perfect, great, good, miss)) {
             UNEXPECTED_WEBPAGE_WITH_ERR_R(*error);
         }
@@ -96,14 +100,14 @@ std::expected<RecentPlayRecordExtraInfo, MaiError> parse(std::string&& html) {
     auto slide = parse_judgements(slide_perfect_str, slide_great_str, slide_good_str, slide_miss_str);
     auto touch = parse_judgements(touch_perfect_str, touch_great_str, touch_good_str, touch_miss_str);
     auto breaK = parse_judgements(break_perfect_str, break_great_str, break_good_str, break_miss_str);
-    if (!breaK) {
-        return std::unexpected(breaK.error());
+    if (!breaK || !*breaK) {
+        UNEXPECTED_WEBPAGE;
     }
     auto critical_perfect = to_numeric<uint32_t>(break_critical_perfect_str);
     if (!critical_perfect) {
         UNEXPECTED_WEBPAGE_WITH_ERR(critical_perfect);
     }
-    breaK->critical_perfect = *critical_perfect;
+    (*breaK)->critical_perfect = *critical_perfect;
     // clang-format on
 
     if (auto error = check_multiple_expected(
@@ -133,7 +137,7 @@ std::expected<RecentPlayRecordExtraInfo, MaiError> parse(std::string&& html) {
         max_combo_full,
         max_sync,
         max_sync_full,
-        {*tap, *hold, *slide, *touch, *breaK}
+        {*tap, *hold, *slide, *touch, **breaK}
     };
 }
 

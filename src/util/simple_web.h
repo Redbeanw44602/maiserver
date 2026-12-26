@@ -43,7 +43,7 @@ public:
         };
         write_response(
             SimpleWeb::StatusCode::server_error_bad_gateway,
-            rfl::json::write(obj, rfl::json::pretty)
+            rfl::json::write<rfl::NoOptionals>(obj, rfl::json::pretty)
         );
     }
 
@@ -55,7 +55,7 @@ public:
         ResponseOk<T> obj{0, "Success.", std::move(*data)};
         write_response(
             SimpleWeb::StatusCode::success_ok,
-            rfl::json::write(obj, rfl::json::pretty)
+            rfl::json::write<rfl::NoOptionals>(obj, rfl::json::pretty)
         );
     }
 
