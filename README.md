@@ -196,7 +196,7 @@ These APIs are implemented by parsing HTML.
 }
 ```
 
-- `/api/v1/maimai-dx/player/recent` - Get the player's recent play record.
+- `/api/v1/maimai-dx/player/recent` - Get the player's recent play records.
 ```
 {
     "code": 0,
@@ -204,28 +204,80 @@ These APIs are implemented by parsing HTML.
     "data": {
         "records": [
             {
-                "name": "裏表ラバーズ",
-                "cover_url": "https://maimai.wahlap.com/maimai-mobile/img/Music/1c9f188e15b13d2b.png",
-                "kind": "STANDARD",
-                "difficulty": "EXPERT",
+                "name": "ザムザ",
+                "cover_url": "https://maimai.wahlap.com/maimai-mobile/img/Music/8032e0a4e5be70bf.png",
+                "kind": "DX",
+                "difficulty": "MASTER",
                 "level": "12+",
-                "score": 99.763,
+                "score": 99.9252,
                 "score_rank": "SS_PLUS",
-                "dx_score": 1219,
-                "dx_score_full": 1512,
-                "dx_star": 0,
+                "dx_score": 1630,
+                "dx_score_full": 1902,
+                "dx_star": 1,
                 "new_record": {
-                    "score": true,
+                    "score": false,
                     "dx_score": false
                 },
                 "singleplayer_bonus": "NONE",
                 "multiplayer_bonus": "SYNC_PLAY",
-                "no": 4,
+                "no": 2,
                 "rank": 1,
-                "play_time": "2026/12/10 20:53"
+                "play_time": "2026/12/20 18:18",
+                "id": "32,1797761890"
             },
             ...
         ]
+    }
+}
+```
+
+- `/api/v1/maimai-dx/player/recent/detail?id={encodeURIComponent(ID)}` - Get details on the players' recent play record.
+```
+{
+    "code": 0,
+    "message": "Success.",
+    "data": {
+        "fast": 16,
+        "late": 13,
+        "dx_rating": 13542,
+        "dx_rating_growth_value": 0,
+        "max_combo": 390,
+        "max_combo_full": 634,
+        "max_sync": 259,
+        "max_sync_full": 1268,
+        "judgements": {
+            "tap": {
+                "perfect": 415,
+                "great": 23,
+                "good": 2,
+                "miss": 2
+            },
+            "hold": {
+                "perfect": 64,
+                "great": 4,
+                "good": 0,
+                "miss": 0
+            },
+            "slide": {
+                "perfect": 53,
+                "great": 0,
+                "good": 0,
+                "miss": 0
+            },
+            "touch": {
+                "perfect": 41,
+                "great": 0,
+                "good": 0,
+                "miss": 0
+            },
+            "break": {
+                "critical_perfect": 21,
+                "perfect": 9,
+                "great": 0,
+                "good": 0,
+                "miss": 0
+            }
+        }
     }
 }
 ```

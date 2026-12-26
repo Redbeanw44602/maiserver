@@ -30,6 +30,7 @@ constexpr auto ORIGIN = "https://maimai.wahlap.com";
 inline const cpr::Url HOME = "https://maimai.wahlap.com/maimai-mobile/home/";
 inline const cpr::Url HOME_RATING_TARGET_MUSIC = "https://maimai.wahlap.com/maimai-mobile/home/ratingTargetMusic/";
 inline const cpr::Url HOME_RECORD = "https://maimai.wahlap.com/maimai-mobile/record/";
+inline const cpr::Url HOME_RECORD_PLAYLOG_DETAIL = "https://maimai.wahlap.com/maimai-mobile/record/playlogDetail/";
 inline const cpr::Url HOME_RECORD_MUSIC_DETAIL = "https://maimai.wahlap.com/maimai-mobile/record/musicDetail/";
 }
 // clang-format on
@@ -369,6 +370,32 @@ inline std::expected<uint8_t, MaiError> rank_from_url(std::string_view url) {
         UNEXPECTED_WEBPAGE_WITH_ERR(rank);
     }
     return rank;
+}
+
+inline std::expected<uint32_t, MaiError>
+dx_rating_growth_value_from_str(std::string_view str) { // (+0)
+    util::string::remove_prefix(str, "(+");
+    util::string::remove_suffix(str, ")");
+    auto val = util::string::to_numeric<uint32_t>(str);
+    if (!val) {
+        UNEXPECTED_WEBPAGE_WITH_ERR(val);
+    }
+    return val;
+}
+
+inline std::expected<std::tuple<uint32_t, uint32_t>, MaiError>
+max_combo_or_sync_from_str(std::string_view str) { // 489/605, ―
+    using namespace util::string;
+
+    if (str == "―") {
+        return std::make_tuple(0, 0);
+    }
+    auto max  = to_numeric<uint32_t>(left(str, "/"));
+    auto full = to_numeric<uint32_t>(right(str, "/"));
+    if (auto error = check_multiple_expected(max, full)) {
+        UNEXPECTED_WEBPAGE_WITH_ERR_R(*error);
+    }
+    return std::make_tuple(*max, *full);
 }
 
 } // namespace mai::service

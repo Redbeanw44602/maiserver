@@ -50,6 +50,7 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
         auto dx_star_img = node.select_node(".//img[@class='playlog_deluxscore_star']").node().attribute("src").as_string();
         auto bonus_images = node.select_nodes(".//img[@class='h_35 m_5 f_l']");
         auto rank_img = node.select_node(".//img[@class='playlog_matching_icon f_r']").node().attribute("src").as_string();
+        auto id = std::string(node.select_node(".//input[@name='idx']").node().attribute("value").as_string());
         if (bonus_images.size() != 2) {
             DBG("bonus_images {}", bonus_images.size());
             UNEXPECTED_WEBPAGE;
@@ -61,7 +62,8 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
             play_time,
             cover_url,
             level);
-        if (play_time.empty() || cover_url.empty() || level.empty()) {
+        if (play_time.empty() || cover_url.empty() || level.empty()
+            || id.empty()) {
             UNEXPECTED_WEBPAGE;
         }
         auto difficulty = chart_difficulty_from_url(difficulty_img);
@@ -108,7 +110,8 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
             *mp_bonus,
             *no,
             *rank,
-            std::move(play_time)
+            std::move(play_time),
+            std::move(id)
         );
     }
 

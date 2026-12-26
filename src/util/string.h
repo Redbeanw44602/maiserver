@@ -176,6 +176,20 @@ remove_prefix_r(std::string_view str, std::string_view pfx) {
     return str;
 }
 
+inline void remove_suffix(std::string_view& str, std::string_view sfx) {
+    if (str.ends_with(sfx)) {
+        str.remove_suffix(sfx.size());
+    }
+}
+
+inline std::string_view
+remove_suffix_r(std::string_view str, std::string_view sfx) {
+    if (str.ends_with(sfx)) {
+        str.remove_suffix(sfx.size());
+    }
+    return str;
+}
+
 inline std::string lower(std::string str) {
     for (char& c : str)
         if (c >= 'A' && c <= 'Z') c += 'a' - 'A';

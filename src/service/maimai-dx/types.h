@@ -7,8 +7,11 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
+
+#include <rfl.hpp>
 
 namespace mai::service {
 
@@ -120,6 +123,33 @@ struct RecentPlayRecord {
     uint8_t           no;
     uint8_t           rank;      // zero if not available
     std::string       play_time; // format: YYYY/mm/dd HH:MM:SS
+    std::string       id;
+};
+
+struct RecentPlayRecordExtraInfo {
+    struct Judgement {
+        std::optional<uint32_t> critical_perfect;
+        uint32_t                perfect;
+        uint32_t                great;
+        uint32_t                good;
+        uint32_t                miss;
+    };
+    struct NoteJudgement {
+        Judgement                       tap;
+        Judgement                       hold;
+        Judgement                       slide;
+        Judgement                       touch;
+        rfl::Rename<"break", Judgement> breaK;
+    };
+    uint32_t      fast;
+    uint32_t      late;
+    uint32_t      dx_rating;
+    uint32_t      dx_rating_growth_value;
+    uint32_t      max_combo;      // zero if not available
+    uint32_t      max_combo_full; // zero if not available
+    uint32_t      max_sync;       // zero if not available
+    uint32_t      max_sync_full;  // zero if not available
+    NoteJudgement judgements;
 };
 
 struct RecentPlayRecords {
