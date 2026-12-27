@@ -152,6 +152,8 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ${{ env.DOCKER_IMAGE }}:amd64-${{ github.run_id }}
+          build-args: |
+            MAISERVER_CACHEBUST=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha,scope=amd64
           cache-to: type=gha,mode=max,scope=amd64
 
@@ -175,6 +177,8 @@ jobs:
           platforms: linux/arm64
           push: true
           tags: ${{ env.DOCKER_IMAGE }}:arm64-${{ github.run_id }}
+          build-args: |
+            MAISERVER_CACHEBUST=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha,scope=arm64
           cache-to: type=gha,mode=max,scope=arm64
 
