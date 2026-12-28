@@ -26,6 +26,7 @@ inline std::shared_mutex g_cloud_proxy_session_info_lock;
 // NO RACE: Guarantees that it is set only once, at startup.
 inline std::string g_cloud_proxy_device_id;
 inline bool        g_slim{false};
+inline bool        g_retry_once_more{true};
 
 } // namespace shared_variables
 

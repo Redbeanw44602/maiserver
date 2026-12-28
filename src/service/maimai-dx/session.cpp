@@ -5,6 +5,7 @@
  */
 
 #include "service/maimai-dx/session.h"
+#include "config.h"
 #include "log.h"
 #include "service/aimetoken.h"
 #include "service/maimai-dx/helper.h"
@@ -71,10 +72,30 @@ uint64_t apply_cookies(cpr::Session& session) {
     return cookie_version_;
 }
 
-bool is_invalid_session(const cpr::Response& response) {
-    const auto& url = response.url.str();
+bool is_invalid_session_url(std::string_view url) {
+    url = url.substr(0, url.find_first_of("?#"));
     return url.ends_with("/maimai-mobile/error/")
         || url.ends_with("/maimai-mobile/logout/");
+}
+
+bool is_invalid_session(const cpr::Response& response) {
+    if (response.redirect_count > 0
+        && is_invalid_session_url(response.url.str())) {
+        return true;
+    }
+    if (response.status_code >= 300 && response.status_code < 400) {
+        if (auto it = response.header.find("location");
+            it != response.header.end()) {
+            return is_invalid_session_url(it->second);
+        }
+    }
+    return false;
+}
+
+bool is_idempotent_method(cpr_method_t method) {
+    return method == &cpr::Session::Get || method == &cpr::Session::Head
+        || method == &cpr::Session::Options || method == &cpr::Session::Put
+        || method == &cpr::Session::Delete;
 }
 
 void invalidate_cookies(uint64_t version) {
@@ -104,17 +125,21 @@ cpr::Response request(cpr_method_t method, cpr::Session& session) {
 
     auto version  = apply_cookies(session);
     auto response = (session.*method)();
-    if (!is_invalid_session(response)) return response;
+    // Skip retry if login already failed, session is valid, or the request
+    // itself targeted an error/logout page.
+    if (!version || !is_invalid_session(response)
+        || is_invalid_session_url(session.GetFullRequestUrl())) {
+        return response;
+    }
+
+    invalidate_cookies(version);
+    if (!g_retry_once_more || !is_idempotent_method(method)) return response;
 
     DBG("request failed, retry once more...");
-    invalidate_cookies(version);
-
     version = apply_cookies(session);
-    if (!version) return response; // Failed to login.
+    if (!version) return response;
 
-    response = (session.*method)();
-    if (is_invalid_session(response)) invalidate_cookies(version);
-    return response;
+    return (session.*method)();
 }
 
 } // namespace mai::service::session

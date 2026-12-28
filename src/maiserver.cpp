@@ -37,16 +37,18 @@ auto environment(string::Literal name) {
 auto config_from_environment() {
     // clang-format off
     struct {
-        std::string address    = "0.0.0.0";
-        uint16_t    port       = 8080;
+        std::string address         = "0.0.0.0";
+        uint16_t    port            = 8080;
         std::string device_id;
-        bool        slim       = false;
+        bool        slim            = false;
+        bool        retry_once_more = true;
     } config;
 
-    auto address   = environment <std::string> ("MAISERVER_LISTEN_ADDRESS");
-    auto port      = environment <uint16_t>    ("MAISERVER_LISTEN_PORT");
-    auto device_id = environment <std::string> ("MAISERVER_CLOUD_PROXY_DEVICE_ID");
-    auto slim      = environment <bool>        ("MAISERVER_SLIM");
+    auto address         = environment <std::string> ("MAISERVER_LISTEN_ADDRESS");
+    auto port            = environment <uint16_t>    ("MAISERVER_LISTEN_PORT");
+    auto device_id       = environment <std::string> ("MAISERVER_CLOUD_PROXY_DEVICE_ID");
+    auto slim            = environment <bool>        ("MAISERVER_SLIM");
+    auto retry_once_more = environment <bool>        ("MAISERVER_RETRY_ONCE_MORE");
     // clang-format on
 
     if (address) {
@@ -83,6 +85,10 @@ auto config_from_environment() {
         config.slim = *slim;
     }
 
+    if (retry_once_more) {
+        config.retry_once_more = *retry_once_more;
+    }
+
     return config;
 }
 
@@ -98,6 +104,7 @@ HOOK(main, int argc, char** argv) {
 
     g_cloud_proxy_device_id = config.device_id;
     g_slim                  = config.slim;
+    g_retry_once_more       = config.retry_once_more;
 
     std::println("The device ID is set to: {}", string::hex(config.device_id));
 

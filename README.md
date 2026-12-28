@@ -594,6 +594,7 @@ Environment Variable | Default Value | Description
 `MAISERVER_LISTEN_PORT` | `8080` | The port that the web server listen on.
 `MAISERVER_CLOUD_PROXY_DEVICE_ID` | - | This variable must be set manually; see above for details.
 `MAISERVER_SLIM` | `0` | Options for running with low memory; see above for details.
+`MAISERVER_RETRY_ONCE_MORE` | `1` | Retry idempotent requests once on invalid session.
 
 ## License
 
