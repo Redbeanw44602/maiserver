@@ -15,6 +15,7 @@
 #include "service/maimai-dx/record/playlog_detail.h"
 #include "service/maimai-dx/record/record.h"
 #include "service/maimai-dx/reverse_proxy.h"
+#include "service/maimai-dx/session.h"
 #include "service/qrcode.h"
 
 using namespace mai::service;
@@ -32,8 +33,11 @@ namespace {
 #define HTTP_API(endpoint, backend)                                            \
     server_.resource["/api/v1" endpoint]["GET"] =                              \
         [](std::shared_ptr<HttpServer::Response> response_,                    \
-           std::shared_ptr<HttpServer::Request>) {                             \
+           std::shared_ptr<HttpServer::Request>  request_) {                   \
             HTTP_API_CHECK_UIN                                                 \
+            session::ScopedRequestOrigin origin_guard(                         \
+                util::extract_request_origin(*request_)                        \
+            );                                                                 \
             response(backend());                                               \
         }
 
@@ -42,11 +46,11 @@ namespace {
         [](std::shared_ptr<HttpServer::Response> response_,                    \
            std::shared_ptr<HttpServer::Request>  request_) {                   \
             HTTP_API_CHECK_UIN                                                 \
+            session::ScopedRequestOrigin origin_guard(                         \
+                util::extract_request_origin(*request_)                        \
+            );                                                                 \
             response(backend(request_->parse_query_string()));                 \
         }
-
-#define HTTP_API_R(endpoint)                                                   \
-    register_reverse_proxy(server_, "/api/v1" endpoint);
 
 using QueryArgs = SimpleWeb::CaseInsensitiveMultimap const&;
 
@@ -88,8 +92,10 @@ BasicAPI::BasicAPI(std::string address, uint16_t port) {
     HTTP_API("/maimai-dx/player/recent", get_recent_play_records);
     HTTP_API_A("/maimai-dx/player/recent/detail", adapter__get_recent_player_record_detail);
     HTTP_API_A("/maimai-dx/player/record/music", adapter__get_record_detail);
-    HTTP_API_R("/maimai-dx/reverse-proxy")
     // clang-format on
+
+    register_reverse_proxy(server_);
+    session::init_offload();
 }
 
 BasicAPI::~BasicAPI() { stop_server(); }

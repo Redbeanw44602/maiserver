@@ -21,6 +21,22 @@ void set_defaults(cpr::Session& session);
 
 using cpr_method_t = decltype(&cpr::Session::Get);
 
+void init_offload();
+
+class ScopedRequestOrigin {
+public:
+    explicit ScopedRequestOrigin(std::string origin);
+    ~ScopedRequestOrigin();
+
+    ScopedRequestOrigin(const ScopedRequestOrigin&)            = delete;
+    ScopedRequestOrigin& operator=(const ScopedRequestOrigin&) = delete;
+
+private:
+    std::string previous_;
+};
+
+std::string rewrite_api_resource_url(std::string url);
+
 template <typename... Options>
 void request_later(cpr::Session& session, Options&&... opts) {
     detail::set_defaults(session);

@@ -196,6 +196,27 @@ inline std::string lower(std::string str) {
     return str;
 }
 
+inline bool is_url(std::string_view str) {
+    auto lower_str = lower(std::string(str));
+    auto pos       = lower_str.find("://");
+    if (pos == std::string::npos) return false;
+    auto scheme = std::string_view(lower_str).substr(0, pos);
+    if (scheme != "http" && scheme != "https") return false;
+    auto rest = str.substr(pos + 3);
+    return !rest.empty() && rest.front() != '/';
+}
+
+inline std::string_view url_path(std::string_view url) {
+    url = url.substr(0, url.find_first_of("?#"));
+    if (auto scheme_pos = url.find("://");
+        scheme_pos != std::string_view::npos) {
+        auto path_pos = url.find('/', scheme_pos + 3);
+        if (path_pos == std::string_view::npos) return {};
+        return url.substr(path_pos);
+    }
+    return url;
+}
+
 inline void
 replace_all(std::string& str, std::string_view from, std::string_view to) {
     if (from.empty()) return;

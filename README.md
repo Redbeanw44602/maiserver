@@ -15,6 +15,7 @@ This is a WeChat (for Linux) plugin that converts the functions of the `舞萌|�
   - [Basic (ReverseProxy)](#basic-reverseproxy)
   - [Basic (HTMLparser)](#basic-htmlparser)
   - [Streaming](#streaming)
+- [Static Resource Offloading](#static-resource-offloading)
 - [Installation](#installation)
 - [Installation (manually)](#installation-manually)
   - [Compile Guidelines](#compile-guidelines)
@@ -344,6 +345,39 @@ S->C| { "type": "broadcast", "sub_type": "qrcode_received", "data": { "url": "ht
 S->C| { "type": "broadcast", "sub_type": "qrcode_received", "data": { "url": "https://wq.wahlap.net/qrcode/req/MAID...", "description": "把下方二维码对准机台扫描处，可用机台有【舞萌DX】和【中二节奏】\n有效期限 : 12/31 04:35", "maid": "...", "expires_in": 1798662900 } }
 ```
 
+## Static Resource Offloading
+
+<img width="490" height="138" alt="image" src="https://github.com/user-attachments/assets/cd9bda02-c741-44df-b173-a14913c0d2b7" />
+
+<sub>If you use maimai DX NET provided by Wahlap, this page will surely look familiar to you.</sub>
+
+This is caused by requests being blocked by Tencent Cloud EdgeOne, with the most common trigger being excessively fast request rates. However, due to improper policies, requests sent by the website itself often trigger these blocks as well.
+
+Maiserver offers a solution that can largely avoid this issue: Since a large number of requests typically come from static resources (such as song cover images), and the international and Japanese versions of NET use the same software, their static resource links are interchangeable. Maiserver can automatically route static resource requests to alternative addresses.
+
+Since this feature is somewhat of a hack, so it is **disabled by default**. To enable it, simply set the `MAISERVER_OFFLOAD=1` environment variable. The default settings should work for most situations, but you can fine-tune them. For details, see the *Available Environment Variables* section.
+
+### Behavior of Resource URLs in the API
+
+By default, the resource URLs returned by the API remain unchanged. You can change this behavior using `MAISERVER_OFFLOAD_API` environment variable:
+
+Value | Resource URL | Description
+-|-|-
+`original` (default) | `https://maimai.wahlap.com/maimai-mobile/img/Icon/6f1133b39d57b8f7.png` | -
+`direct` | `https://maimaidx-eng.com/maimai-mobile/img/Icon/6f1133b39d57b8f7.png` | Replace the resource URL directly with the alternate URL.
+`proxy` | `https://yourserver.example.com/api/v1/maimai-dx/reverse-proxy/maimai-mobile/img/Icon/6f1133b39d57b8f7.png` |  Replace the resource URL with the URL after it has been reverse-proxied.
+
+### Images with localized text
+
+Some images may contain localized text, and routing all of them could result in noticeable inconsistencies in the website's interface style. By default, only images that do not contain localized text are forwarded. You can modify this behavior using the `MAISERVER_OFFLOAD_RESOURCES` environment variable.
+
+Resource | Description
+-|-
+`img` | Image files
+`nimg` | Image files without localized text
+`css` | CSS files
+`js` | JS files
+
 ## Installation
 
 The simplest and most recommended installation method is to use Docker Compose, which will automatically set up the environment for you and handle the details.
@@ -397,6 +431,11 @@ map $http_upgrade $connection_upgrade {
     ''      close;
 }
 
+map $http_x_forwarded_proto $proxy_x_forwarded_proto {
+    default $http_x_forwarded_proto;
+    ''      $scheme;
+}
+
 server {
     listen 127.0.0.1:8081;
 
@@ -405,10 +444,10 @@ server {
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
-    proxy_set_header Host $host;
+    proxy_set_header Host $http_host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Proto $proxy_x_forwarded_proto;
 
     rewrite ^/novnc/?$ /novnc/vnc.html permanent;
 
@@ -595,6 +634,11 @@ Environment Variable | Default Value | Description
 `MAISERVER_CLOUD_PROXY_DEVICE_ID` | - | This variable must be set manually; see above for details.
 `MAISERVER_SLIM` | `0` | Options for running with low memory; see above for details.
 `MAISERVER_RETRY_ONCE_MORE` | `1` | Retry idempotent requests once on invalid session.
+`MAISERVER_OFFLOAD` | `0` | Master switch for static resource offloading; see above for details.
+`MAISERVER_OFFLOAD_WEBSITE` | `auto` | Target website for offloading (`auto`, `jp`, `eng`, or custom URL).
+`MAISERVER_OFFLOAD_API` | `original` | API static resource URL rewrite mode (`original`, `direct`, `proxy`).
+`MAISERVER_OFFLOAD_FALLBACK` | `1` | Fall back to the origin URL when an offloaded request fails.
+`MAISERVER_OFFLOAD_RESOURCES` | `nimg,css,js` | Comma-separated resource types to offload (`css`, `js`, `img`, `nimg`).
 
 ## License
 

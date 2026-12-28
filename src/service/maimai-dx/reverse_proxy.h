@@ -10,6 +10,6 @@
 
 namespace mai::service {
 
-void register_reverse_proxy(HttpServer& server, std::string_view path_prefix);
+void register_reverse_proxy(HttpServer& server);
 
 } // namespace mai::service

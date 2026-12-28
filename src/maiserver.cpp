@@ -37,18 +37,35 @@ auto environment(string::Literal name) {
 auto config_from_environment() {
     // clang-format off
     struct {
-        std::string address         = "0.0.0.0";
-        uint16_t    port            = 8080;
-        std::string device_id;
-        bool        slim            = false;
-        bool        retry_once_more = true;
+        std::string   address         = "0.0.0.0";
+        uint16_t      port            = 8080;
+        std::string   device_id;
+        bool          slim            = false;
+        bool          retry_once_more = true;
+        OffloadConfig offload         = {
+            .enabled   = false,
+            .website   = "auto",
+            .api       = OffloadConfig::APIMode::ORIGINAL,
+            .fallback  = true,
+            .resources = {
+                .css  = true,
+                .js   = true,
+                .img  = false,
+                .nimg = true,
+            },
+        };
     } config;
 
-    auto address         = environment <std::string> ("MAISERVER_LISTEN_ADDRESS");
-    auto port            = environment <uint16_t>    ("MAISERVER_LISTEN_PORT");
-    auto device_id       = environment <std::string> ("MAISERVER_CLOUD_PROXY_DEVICE_ID");
-    auto slim            = environment <bool>        ("MAISERVER_SLIM");
-    auto retry_once_more = environment <bool>        ("MAISERVER_RETRY_ONCE_MORE");
+    auto address           = environment <std::string> ("MAISERVER_LISTEN_ADDRESS");
+    auto port              = environment <uint16_t>    ("MAISERVER_LISTEN_PORT");
+    auto device_id         = environment <std::string> ("MAISERVER_CLOUD_PROXY_DEVICE_ID");
+    auto slim              = environment <bool>        ("MAISERVER_SLIM");
+    auto retry_once_more   = environment <bool>        ("MAISERVER_RETRY_ONCE_MORE");
+    auto offload           = environment <bool>        ("MAISERVER_OFFLOAD");
+    auto offload_website   = environment <std::string> ("MAISERVER_OFFLOAD_WEBSITE");
+    auto offload_api       = environment <std::string> ("MAISERVER_OFFLOAD_API");
+    auto offload_fallback  = environment <bool>        ("MAISERVER_OFFLOAD_FALLBACK");
+    auto offload_resources = environment <std::string> ("MAISERVER_OFFLOAD_RESOURCES");
     // clang-format on
 
     if (address) {
@@ -89,6 +106,83 @@ auto config_from_environment() {
         config.retry_once_more = *retry_once_more;
     }
 
+    if (offload) {
+        config.offload.enabled = *offload;
+    }
+
+    if (offload_website) {
+        auto value = string::strip(*offload_website);
+        while (value.ends_with('/')) {
+            value.remove_suffix(1);
+        }
+        auto lower_val = string::lower(std::string(value));
+        if (lower_val == "auto" || lower_val == "jp" || lower_val == "eng") {
+            config.offload.website = lower_val;
+        } else if (string::is_url(value)) {
+            config.offload.website = std::string(value);
+        } else {
+            std::println(
+                "Invalid offload website '{}'; use the default value 'auto'.",
+                *offload_website
+            );
+        }
+    }
+
+    if (offload_api) {
+        auto lower_val =
+            string::lower(std::string(string::strip(*offload_api)));
+        if (lower_val == "original") {
+            config.offload.api = OffloadConfig::APIMode::ORIGINAL;
+        } else if (lower_val == "direct") {
+            config.offload.api = OffloadConfig::APIMode::DIRECT;
+        } else if (lower_val == "proxy") {
+            config.offload.api = OffloadConfig::APIMode::PROXY;
+        } else {
+            std::println(
+                "Invalid MAISERVER_OFFLOAD_API '{}'; use the default value "
+                "'original'.",
+                *offload_api
+            );
+        }
+    }
+
+    if (offload_fallback) {
+        config.offload.fallback = *offload_fallback;
+    }
+
+    if (offload_resources) {
+        auto parsed = OffloadConfig::Resources{false, false, false, false};
+        auto valid  = true;
+        auto raw    = string::strip(*offload_resources);
+        if (!raw.empty()) {
+            for (auto token : string::split_view(raw, ",")) {
+                auto item = string::lower(std::string(string::strip(token)));
+                if (item.empty()) continue;
+                if (item == "css") {
+                    parsed.css = true;
+                } else if (item == "js") {
+                    parsed.js = true;
+                } else if (item == "img") {
+                    parsed.img = true;
+                } else if (item == "nimg") {
+                    parsed.nimg = true;
+                } else {
+                    valid = false;
+                    break;
+                }
+            }
+        }
+        if (valid) {
+            config.offload.resources = parsed;
+        } else {
+            std::println(
+                "Invalid offload resources '{}'; use the default value "
+                "'nimg,css,js'.",
+                *offload_resources
+            );
+        }
+    }
+
     return config;
 }
 
@@ -105,6 +199,7 @@ HOOK(main, int argc, char** argv) {
     g_cloud_proxy_device_id = config.device_id;
     g_slim                  = config.slim;
     g_retry_once_more       = config.retry_once_more;
+    g_offload_config        = config.offload;
 
     std::println("The device ID is set to: {}", string::hex(config.device_id));
 

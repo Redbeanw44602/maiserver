@@ -56,7 +56,7 @@ std::expected<PlayerInformation, MaiError> parse(std::string&& html) {
     }
 
     return PlayerInformation{
-        std::move(avatar_url),
+        session::rewrite_api_resource_url(std::move(avatar_url)),
         std::move(name),
         std::move(trophy),
         *dx_rating,

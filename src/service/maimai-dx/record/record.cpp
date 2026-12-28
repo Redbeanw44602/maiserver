@@ -93,7 +93,7 @@ std::expected<RecentPlayRecords, MaiError> parse(std::string&& html) {
         auto [dx_score, dx_score_full] = *dx_score_t;
         result.records.emplace_back(
             std::move(name),
-            std::move(cover_url),
+            session::rewrite_api_resource_url(std::move(cover_url)),
             *kind,
             *difficulty,
             std::move(level),

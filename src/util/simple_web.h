@@ -16,6 +16,7 @@
 
 #include "error.h"
 #include "log.h"
+#include "util/string.h"
 
 namespace mai::util::detail {
 
@@ -145,3 +146,35 @@ using WsServer   = SimpleWeb::SocketServer<SimpleWeb::WS>;
 using HttpResponder =
     mai::util::detail::Responder<HttpServer::Response, mai::MaiError>;
 using WsSender = mai::util::detail::Sender<WsServer::Connection, mai::MaiError>;
+
+namespace mai::util {
+
+inline std::string extract_request_origin(const HttpServer::Request& request) {
+    auto first_header_value = [&](const char* name) -> std::string_view {
+        auto it = request.header.find(name);
+        if (it == request.header.end()) return {};
+        auto value = std::string_view(it->second);
+        if (auto pos = value.find(','); pos != std::string_view::npos) {
+            return string::strip(value.substr(0, pos));
+        }
+        return string::strip(value);
+    };
+
+    auto host = first_header_value("x-forwarded-host");
+    if (host.empty()) {
+        host = first_header_value("host");
+    }
+    if (host.empty()) {
+        return {};
+    }
+
+    auto proto =
+        string::lower(std::string(first_header_value("x-forwarded-proto")));
+    if (proto != "http" && proto != "https") {
+        proto = "http";
+    }
+
+    return std::format("{}://{}", proto, host);
+}
+
+} // namespace mai::util

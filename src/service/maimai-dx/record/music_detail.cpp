@@ -44,6 +44,8 @@ std::expected<RecordDetail, MaiError> parse(std::string&& html) {
                 UNEXPECTED_WEBPAGE;
             }
             result.kind = *kind;
+            result.cover_url =
+                session::rewrite_api_resource_url(std::move(result.cover_url));
             continue;
         }
         if (has_basic_block && class_name.starts_with("music_")) {

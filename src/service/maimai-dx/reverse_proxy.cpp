@@ -6,6 +6,7 @@
 
 #include <cpr/cpr.h>
 
+#include "config.h"
 #include "service/maimai-dx/helper.h"
 #include "service/maimai-dx/reverse_proxy.h"
 #include "util/simple_web.h"
@@ -29,7 +30,7 @@ static const std::unordered_map<std::string, session::cpr_method_t> methods_{
     {"OPTIONS", &cpr::Session::Options}
 };
 
-static std::string path_prefix_;
+constexpr auto path_prefix_ = std::string_view(MAIMAI_DX_REVERSE_PROXY_PREFIX);
 
 auto get_skipped_headers(const auto& headers) {
     using namespace util::string;
@@ -190,11 +191,10 @@ void forward(
 
 } // namespace
 
-void register_reverse_proxy(HttpServer& server, std::string_view path_prefix) {
+void register_reverse_proxy(HttpServer& server) {
     for (const auto& [method, _] : methods_) {
-        server.resource[std::format("{}(/.*)?", path_prefix)][method] = forward;
+        server.resource[std::format("{}(/.*)?", path_prefix_)][method] = forward;
     }
-    path_prefix_ = path_prefix;
 }
 
 } // namespace mai::service
